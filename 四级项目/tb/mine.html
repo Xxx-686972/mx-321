@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="微博移动端页面复刻——个人主页">
     <title>微博 · 我</title>
     <script src="./iconfont.js"></script>
     <script src="./js/iconfont-extra.js"></script>
@@ -11,115 +10,159 @@
 </head>
 <body class="page-mine">
 
-    <!-- 顶部操作栏 -->
-    <header class="top-nav">
-        <div class="nav-icons">
-            <button class="icon-btn" type="button" title="加好友">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-addfriend-o"></use></svg>
-            </button>
-            <button class="icon-btn" type="button" title="扫一扫">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-scan-o"></use></svg>
-            </button>
-            <button class="icon-btn" type="button" title="设置">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-settings-o"></use></svg>
-            </button>
-        </div>
-    </header>
+    <!-- iOS 状态栏：时间 / 定位 / 信号 / 电量 47% -->
+    <div class="status-bar">
+        <span class="sb-time">1:26</span>
+        <svg class="sb-right" viewBox="0 0 84 13" aria-hidden="true">
+            <circle cx="6" cy="6.5" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M6 4.2v3l2 1.4" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+            <rect x="17" y="8" width="2.2" height="3.5" rx="0.8" fill="currentColor"/>
+            <rect x="20.6" y="6" width="2.2" height="5.5" rx="0.8" fill="currentColor"/>
+            <rect x="24.2" y="4" width="2.2" height="7.5" rx="0.8" fill="currentColor"/>
+            <rect x="27.8" y="2" width="2.2" height="9.5" rx="0.8" fill="currentColor"/>
+            <path d="M35 5.2a7.4 7.4 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M36.8 7.6a4.6 4.6 0 0 1 5.4 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="39.5" cy="10" r="1.2" fill="currentColor"/>
+            <rect x="48.5" y="1.5" width="26" height="10" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.1"/>
+            <path d="M75.8 4.3c0-.6.5-1.1 1.1-1.1h.9l-1.4 2.6h1.6l-3 3.8.8-2.7h-1.4z" fill="currentColor"/>
+            <text x="61.5" y="9.3" text-anchor="middle" font-size="7.6" font-weight="600" fill="currentColor">47</text>
+        </svg>
+    </div>
 
-    <!-- 个人资料 -->
-    <section class="profile-head">
-        <div class="profile-top">
+    <!-- 白色头部：资料 + 会员横幅 + 数据 -->
+    <div class="mine-top">
+
+        <!-- 右上角：加好友 / 扫一扫 / 设置 -->
+        <div class="mine-nav">
+            <span class="icon-btn"><svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-addfriend-o"></use></svg></span>
+            <span class="icon-btn"><svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-scan-o"></use></svg></span>
+            <span class="icon-btn"><svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-shezhi"></use></svg></span>
+        </div>
+
+        <!-- 个人资料行 -->
+        <div class="profile-row">
             <img class="avatar" src="./images/myavatar.jpg" alt="煎biiinguo子的头像">
-            <div class="profile-info">
-                <h2 class="profile-name">煎biiinguo子</h2>
-                <p class="profile-desc">简介：暂无简介</p>
-                <span class="online">在线 &rsaquo;</span>
+            <div class="profile-main">
+                <div class="profile-name-row">
+                    <span class="name">煎biiinguo子</span>
+                    <span class="vip-crown">👑 5天过期</span>
+                </div>
+                <div class="profile-desc">简介：暂无简介</div>
+                <span class="online-pill"><i></i>在线</span>
             </div>
         </div>
 
-        <!-- 会员推广条 -->
-        <div class="vip-banner">
-            <div class="vip-text">
-                <p class="vip-title">续费有大奖</p>
-                <p class="vip-sub">会员登录获额外成长 &rsaquo;</p>
+        <!-- 续费有大奖 · 绿色横幅 -->
+        <div class="renew-banner">
+            <div class="rb-text">
+                <div class="rb-t1">🌱 续费有大奖</div>
+                <div class="rb-t2">会员登录获额外成长 &gt;</div>
             </div>
-            <button class="vip-btn" type="button">快来抢 &rsaquo;</button>
+            <span class="rb-img">🐰🌸</span>
+            <button class="rb-btn" type="button">快来抢&gt;<i>1</i></button>
         </div>
 
-        <!-- 数据统计 -->
+        <!-- 微博 / 关注 / 粉丝 / 访客 -->
         <div class="stat-row">
-            <div class="stat-item">
-                <h3>4</h3>
-                <p>微博</p>
+            <div class="stat-item"><b>4</b><span>微博</span></div>
+            <div class="stat-item"><b>4</b><span>关注</span></div>
+            <div class="stat-item"><b>1</b><span>粉丝</span></div>
+            <div class="stat-item"><b>0</b><span>访客</span></div>
+        </div>
+    </div>
+
+    <!-- 九宫格功能入口 -->
+    <div class="mine-card">
+        <div class="func-grid">
+            <div class="func-item">
+                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-photo-o"></use></svg>我的相册
             </div>
-            <div class="stat-item">
-                <h3>4</h3>
-                <p>关注</p>
+            <div class="func-item">
+                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-shoucang"></use></svg>赞/收藏
             </div>
-            <div class="stat-item">
-                <h3>1</h3>
-                <p>粉丝</p>
+            <div class="func-item">
+                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-liulanjilu"></use></svg>浏览记录
             </div>
-            <div class="stat-item">
-                <h3>0</h3>
-                <p>访客</p>
+            <div class="func-item">
+                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-note-o"></use></svg>草稿箱
+            </div>
+            <div class="func-item">
+                <i class="red-dot"></i>
+                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-wallet-o"></use></svg>我的钱包
+            </div>
+            <div class="func-item">
+                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-shop-o"></use></svg>微博购订单
+            </div>
+            <div class="func-item">
+                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-light-o"></use></svg>创作中心
+            </div>
+            <div class="func-item">
+                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-clothes-o"></use></svg>个性皮肤
             </div>
         </div>
-    </section>
+    </div>
 
-    <!-- 功能宫格 -->
-    <section class="func-grid">
-        <a class="func-item" href="#">
-            <span class="func-icon">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-photo-o"></use></svg>
-            </span>
-            <p>我的相册</p>
-        </a>
-        <a class="func-item" href="#">
-            <span class="func-icon">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-star-o"></use></svg>
-            </span>
-            <p>赞/收藏</p>
-        </a>
-        <a class="func-item" href="#">
-            <span class="func-icon">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-clock-o"></use></svg>
-            </span>
-            <p>浏览记录</p>
-        </a>
-        <a class="func-item" href="#">
-            <span class="func-icon">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-note-o"></use></svg>
-            </span>
-            <p>草稿箱</p>
-        </a>
-        <a class="func-item" href="#">
-            <span class="func-icon">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-wallet-o"></use></svg>
-            </span>
-            <p>我的钱包</p>
-        </a>
-        <a class="func-item" href="#">
-            <span class="func-icon">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-shop-o"></use></svg>
-            </span>
-            <p>微博购订单</p>
-        </a>
-        <a class="func-item" href="#">
-            <span class="func-icon">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-light-o"></use></svg>
-            </span>
-            <p>创作中心</p>
-        </a>
-        <a class="func-item" href="#">
-            <span class="func-icon">
-                <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-clothes-o"></use></svg>
-            </span>
-            <p>个性皮肤</p>
-        </a>
-    </section>
+    <!-- 任务中心 / 金秋答题赛 -->
+    <div class="mine-card duo-card">
+        <div class="cell">
+            <div class="cell-t">任务中心</div>
+            <div class="cell-s">今日待领650积分</div>
+        </div>
+        <span class="cell-icon">🧧</span>
+        <span class="divider"></span>
+        <div class="cell">
+            <div class="cell-head">🍁 金秋答题赛</div>
+            <div class="cell-s gray">参与瓜分十万现金</div>
+        </div>
+        <span class="pill-btn" style="margin-left:10px">赚钱</span>
+    </div>
 
-    <!-- 底部导航 -->
+    <!-- 每日签到 / 微博请回答 -->
+    <div class="mine-card duo-card">
+        <div class="cell">
+            <div class="cell-t">每日签到</div>
+            <div class="cell-s">点击领10积分</div>
+        </div>
+        <span class="pill-btn">签到</span>
+        <span class="divider"></span>
+        <div class="cell">
+            <div class="cell-head">📖 微博请回答</div>
+            <div class="cell-s gray">问心之所想</div>
+        </div>
+        <span class="cell-icon" style="margin-left:10px">🎮</span>
+    </div>
+
+    <!-- 我的钱包 -->
+    <div class="mine-card">
+        <div class="mc-head">
+            <span class="mc-title">我的钱包</span>
+            <span class="mc-link">查看详情 ›</span>
+        </div>
+        <div class="wallet-grid">
+            <div class="w-item"><b>2.5万</b><span>可借额度</span></div>
+            <div class="w-item"><b>租·手机</b><span>一元起租</span></div>
+            <div class="w-item"><b class="orange">✨5888✨</b><span>应急额度</span></div>
+            <div class="w-item"><b>钱包</b><span>金融资产</span></div>
+        </div>
+    </div>
+
+    <!-- 超话社区 -->
+    <div class="mine-card">
+        <div class="mc-head">
+            <span class="mc-title">超话社区</span>
+            <span class="mc-link">立即签到 ›</span>
+        </div>
+        <div class="chaohua-row">
+            <img src="./images/avatar1.jpg" alt="超话1">
+            <img src="./images/avatar2.jpg" alt="超话2">
+            <img src="./images/avatar3.jpg" alt="超话3">
+            <img src="./images/avatar4.jpg" alt="超话4">
+            <img src="./images/post1.jpg" alt="超话5">
+            <img src="./images/hotpost.jpg" alt="超话6">
+        </div>
+    </div>
+
+    <!-- 底部导航（5 个入口，所有页面共用）：消息 25 条角标 -->
     <nav class="bottom-nav">
         <a href="index.html" class="tab-item">
             <svg class="icon" aria-hidden="true"><use xlink:href="#icon-shouye"></use></svg>
@@ -128,7 +171,6 @@
         <a href="video.html" class="tab-item">
             <svg class="icon" aria-hidden="true"><use xlink:href="#icon-video"></use></svg>
             <span>视频</span>
-            <span class="budge-num">6</span>
         </a>
         <a href="search.html" class="tab-item">
             <svg class="icon" aria-hidden="true"><use xlink:href="#icon-faxian1"></use></svg>
@@ -137,7 +179,7 @@
         <a href="message.html" class="tab-item">
             <svg class="icon" aria-hidden="true"><use xlink:href="#icon-xiaoxi1"></use></svg>
             <span>消息</span>
-            <span class="budge-dot"></span>
+            <span class="budge-num">25</span>
         </a>
         <a href="mine.html" class="tab-item active">
             <svg class="icon" aria-hidden="true"><use xlink:href="#icon-wode1"></use></svg>
