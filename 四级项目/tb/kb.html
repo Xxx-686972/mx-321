@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- 作者：孟欣 学号：24002120321 -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 知识库管理 - 24002120321 孟欣</title>
+    <script src="./iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/1.css">
+</head>
+<body class="page-kb">
+
+    <!-- 顶栏：返回 + 标题 + 上传按钮 -->
+    <header class="kb-top">
+        <a class="icon-btn" href="kefu.html">
+            <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-back-o"></use></svg>
+        </a>
+        <b class="kb-title">知识库管理</b>
+        <button class="kb-add-btn" type="button" onclick="document.getElementById('fileInput').click()">
+            + 上传文件
+        </button>
+        <!-- 支持多选：txt/md/doc/docx/ppt/pptx/pdf -->
+        <input id="fileInput" type="file" multiple hidden
+               accept=".txt,.md,.doc,.docx,.ppt,.pptx,.pdf">
+    </header>
+
+    <p class="kb-tip">上传企业文档（支持 doc / docx / ppt / pptx / pdf / txt），AI 客服将优先依据知识库内容回答问题。</p>
+
+    <!-- 文件列表 -->
+    <main class="kb-list" id="kbList"></main>
+
+    <script>
+        /* 接口地址回退：非后端地址打开时自动指向本机 3000 端口 */
+        var API_BASE = (location.protocol.indexOf('http') === 0 && (location.port === '' || location.port === '321'))
+            ? '' : 'http://localhost:321';
+
+        var listEl = document.getElementById('kbList');
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function extBadge(extRaw) {
+            var ext = String(extRaw || '').replace('.', '').toLowerCase();
+            var map = {
+                doc: ['DOC', '#4a89f3'], docx: ['DOCX', '#4a89f3'],
+                ppt: ['PPT', '#ff8f1f'], pptx: ['PPTX', '#ff8f1f'],
+                pdf: ['PDF', '#f5483b'], txt: ['TXT', '#8a8a8a'], md: ['MD', '#8a8a8a']
+            };
+            var m = map[ext] || ['FILE', '#999'];
+            return '<span class="kb-badge" style="background:' + m[1] + '">' + m[0] + '</span>';
+        }
+        function render(files) {
+            if (!files.length) {
+                listEl.innerHTML = '<div class="kb-empty">知识库还是空的<br>点右上角"上传文件"试试</div>';
+                return;
+            }
+            listEl.innerHTML = files.map(function (f) {
+                return '<div class="kb-item">' +
+                    extBadge(f.ext) +
+                    '<div class="kb-info"><b>' + esc(f.name) + '</b>' +
+                    '<span>' + f.chunkCount + ' 个知识块 · 上传于 ' + esc(f.time) + '</span></div>' +
+                    '<button class="kb-del" data-id="' + f.id + '" type="button">删除</button>' +
+                    '</div>';
+            }).join('');
+            listEl.querySelectorAll('.kb-del').forEach(function (btn) {
+                btn.addEventListener('click', function () { del(btn.dataset.id); });
+            });
+        }
+        function load() {
+            fetch(API_BASE + '/api/kb/list').then(function (r) { return r.json(); })
+                .then(function (j) { render(j.files || []); })
+                .catch(function () { listEl.innerHTML = '<div class="kb-empty">请先启动后端服务（server 目录 npm start）</div>'; });
+        }
+        function del(id) {
+            if (!confirm('确定删除该知识库文件？')) return;
+            fetch(API_BASE + '/api/kb/delete', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: Number(id) })
+            }).then(load);
+        }
+        /* 上传：FormData + fetch，显示解析进度 */
+        document.getElementById('fileInput').addEventListener('change', function () {
+            var files = this.files;
+            if (!files.length) return;
+            var fd = new FormData();
+            for (var i = 0; i < files.length; i++) fd.append('files', files[i]);
+            listEl.innerHTML = '<div class="kb-empty">正在上传解析…（' + files.length + ' 个文件）</div>';
+            fetch(API_BASE + '/api/kb/upload', { method: 'POST', body: fd })
+                .then(function (r) { return r.json(); })
+                .then(function (j) {
+                    if (j.errors && j.errors.length) alert('部分文件解析失败：\n' + j.errors.join('\n'));
+                })
+                .catch(function () { alert('上传失败，请确认后端已启动'); })
+                .then(function () { this.value = ''; load(); }.bind(this));
+        });
+
+        load();
+    </script>
+</body>
+</html>

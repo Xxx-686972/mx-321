@@ -84,35 +84,7 @@ ol,ul{
     cursor:pointer;
 }
 
-/* ---------------- 3. iOS 状态栏（时间 / 信号 / 电量） ---------------- */
-.status-bar{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    height:44px;
-    padding:6px 22px 0 28px;
-    background:transparent;
-    color:#000;
-}
-.sb-time{
-    font-size:16px;
-    font-weight:600;
-    letter-spacing:.3px;
-}
-.sb-right{
-    width:84px;
-    height:13px;
-    color:currentColor;
-}
-/* 视频页是深色背景，状态栏文字用白色 */
-.page-video .status-bar{
-    position:absolute;
-    top:0;
-    left:0;
-    right:0;
-    z-index:20;
-    color:#fff;
-}
+/* ---------------- 3. 顶部导航通用 ---------------- */
 
 /* ---------------- 4. 底部导航（深色风格，5 个入口共用） ---------------- */
 .bottom-nav{
@@ -493,7 +465,7 @@ ol,ul{
 /* 顶部：返回 | 播客 短剧 推荐 | 搜索 加好友 */
 .video-top{
     position:absolute;
-    top:44px;
+    top:12px;
     left:0;
     right:0;
     z-index:10;
@@ -1439,4 +1411,441 @@ ol,ul{
     height:60px;
     border-radius:8px;
     object-fit:cover;
+}
+
+/* ---------------- 10. AI 客服聊天页（kefu.html） ---------------- */
+.page-kefu{
+    display:flex;
+    flex-direction:column;
+    max-width:var(--page-w);
+    margin:0 auto;
+    min-height:100vh;
+    background:#f2f2f2;
+}
+.kefu-top{
+    position:sticky;
+    top:0;
+    z-index:99;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    height:52px;
+    padding:0 12px;
+    border-bottom:1px solid var(--line);
+    background:#fff;
+}
+.kefu-title{
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    line-height:1.3;
+}
+.kefu-title b{
+    font-size:16px;
+}
+.kefu-title span{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    color:#4caf50;
+    font-size:11px;
+}
+.kefu-title i{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#4caf50;
+}
+/* 聊天记录区：占满剩余高度，内部滚动 */
+.chat-list{
+    flex:1;
+    overflow-y:auto;
+    padding:14px 12px 8px;
+    -webkit-overflow-scrolling:touch;
+}
+.msg-row{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    margin-bottom:14px;
+}
+.msg-row.me{
+    justify-content:flex-end;
+}
+.chat-ava{
+    width:36px;
+    height:36px;
+    flex:0 0 36px;
+    border-radius:50%;
+    object-fit:cover;
+}
+.bubble{
+    max-width:72%;
+    padding:9px 12px;
+    border-radius:4px 14px 14px 14px;
+    background:#fff;
+    color:#1a1a1a;
+    font-size:15px;
+    line-height:1.55;
+    word-break:break-word;
+    box-shadow:0 1px 2px rgba(0,0,0,.05);
+}
+.msg-row.me .bubble{
+    border-radius:14px 4px 14px 14px;
+    background:#ffd699;
+}
+/* “对方正在输入…”三个跳动的点 */
+.bubble.typing{
+    display:flex;
+    gap:4px;
+    align-items:center;
+    padding:12px 14px;
+}
+.bubble.typing i{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#bbb;
+    animation:blink 1.2s infinite;
+}
+.bubble.typing i:nth-child(2){ animation-delay:.2s; }
+.bubble.typing i:nth-child(3){ animation-delay:.4s; }
+@keyframes blink{
+    0%,60%,100%{ opacity:.3; transform:translateY(0); }
+    30%{ opacity:1; transform:translateY(-3px); }
+}
+/* 底部输入条 */
+.chat-input-bar{
+    position:sticky;
+    bottom:0;
+    display:flex;
+    gap:10px;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);
+    background:#fff;
+}
+.chat-input-bar input{
+    flex:1;
+    min-width:0;
+    padding:9px 14px;
+    border:0;
+    border-radius:18px;
+    outline:0;
+    background:#f5f5f5;
+    font-size:15px;
+}
+.chat-input-bar button#chatSend{
+    flex:0 0 auto;
+    padding:0 18px;
+    border-radius:18px;
+    color:#fff;
+    background:linear-gradient(90deg,#ffa000,#ff6f1e);
+    font-size:15px;
+    font-weight:600;
+}
+/* 聊天气泡内的图片缩略图（点击看原图） */
+.msg-img{
+    display:block;
+    max-width:150px;
+    max-height:150px;
+    margin-bottom:4px;
+    border-radius:8px;
+    object-fit:cover;
+    cursor:zoom-in;
+}
+
+/* 📷 / 🎤 多模态按钮 */
+.chat-input-bar .tool-btn{
+    flex:0 0 auto;
+    width:34px;
+    height:34px;
+    padding:0;
+    border-radius:50%;
+    background:#f5f5f5;
+    font-size:16px;
+    line-height:34px;
+}
+/* 客服入口的耳机图标底色（青绿色） */
+.ic-kefu{
+    background:linear-gradient(180deg,#4fd0b8,#1eb8a0);
+}
+
+/* ---------------- 12. 知识库（RAG） ---------------- */
+/* 客服页：知识库开关条 */
+.kb-switch-bar{
+    position:sticky;
+    top:52px;
+    z-index:98;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:6px 14px;
+    background:#fbfbfb;
+    border-bottom:1px solid var(--line);
+}
+.kb-switch{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    color:#333;
+    font-size:13px;
+    cursor:pointer;
+}
+.kb-switch input{
+    width:16px;
+    height:16px;
+    accent-color:#ff6f1e;
+}
+.kb-manage{
+    color:#4a6fa5;
+    font-size:12px;
+}
+/* 气泡下方的知识库来源标注 */
+.kb-src{
+    margin-top:4px;
+    color:#999;
+    font-size:11px;
+}
+/* 知识库管理页 */
+.page-kb{
+    max-width:var(--page-w);
+    margin:0 auto;
+    min-height:100vh;
+    background:#f7f7f7;
+}
+.kb-top{
+    position:sticky;
+    top:0;
+    z-index:99;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    height:52px;
+    padding:0 12px;
+    background:#fff;
+    border-bottom:1px solid var(--line);
+}
+.kb-title{
+    flex:1;
+    font-size:16px;
+}
+.kb-add-btn{
+    padding:6px 13px;
+    border-radius:16px;
+    color:#fff;
+    background:linear-gradient(90deg,#ffa000,#ff6f1e);
+    font-size:13px;
+    font-weight:600;
+}
+.kb-tip{
+    padding:10px 16px;
+    color:#999;
+    font-size:12px;
+    line-height:1.6;
+}
+.kb-list{
+    padding:0 12px 20px;
+}
+.kb-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+    padding:12px;
+    border-radius:12px;
+    background:#fff;
+}
+.kb-badge{
+    flex:0 0 auto;
+    padding:3px 7px;
+    border-radius:5px;
+    color:#fff;
+    font-size:11px;
+    font-weight:bold;
+}
+.kb-info{
+    flex:1;
+    min-width:0;
+}
+.kb-info b{
+    display:block;
+    overflow:hidden;
+    color:#1a1a1a;
+    font-size:14px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.kb-info span{
+    display:block;
+    margin-top:3px;
+    color:#999;
+    font-size:11px;
+}
+.kb-del{
+    flex:0 0 auto;
+    padding:4px 10px;
+    border:1px solid #ffccc7;
+    border-radius:13px;
+    color:#f5483b;
+    font-size:12px;
+}
+.kb-empty{
+    padding:60px 0;
+    color:#bbb;
+    font-size:14px;
+    line-height:1.8;
+    text-align:center;
+}
+
+/* ---------------- 11. 热搜搜索结果页（search-result.html） ---------------- */
+.page-sr{
+    background:#f7f7f7;
+    padding-bottom:24px;
+}
+.sr-top{
+    position:sticky;
+    top:0;
+    z-index:99;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 12px 10px;
+    background:#fff;
+    border-bottom:1px solid #f0f0f0;
+}
+.sr-box{
+    display:flex;
+    flex:1;
+    align-items:center;
+    height:36px;
+    padding:0 4px 0 14px;
+    border:1.5px solid var(--brand);
+    border-radius:18px;
+    background:#fff;
+}
+.sr-box input{
+    flex:1;
+    min-width:0;
+    border:0;
+    outline:0;
+    color:#333;
+    font-size:15px;
+    background:transparent;
+}
+.sr-box #srBtn{
+    padding:0 14px;
+    color:var(--brand);
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+}
+/* 搜索框可输入后的样式（原 s-text 改为 input） */
+.s-input{
+    flex:1;
+    min-width:0;
+    border:0;
+    outline:0;
+    color:#333;
+    font-size:15px;
+    background:transparent;
+}
+.s-input::placeholder{
+    color:#999;
+}
+/* AI 聚合卡片 */
+.sr-ai{
+    margin:10px 12px;
+    padding:12px 14px;
+    border-radius:12px;
+    background:#fff;
+    box-shadow:0 1px 4px rgba(0,0,0,.04);
+}
+.sr-ai-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:8px;
+}
+.sr-ai-logo{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    color:#e6162d;
+    font-size:15px;
+    font-weight:bold;
+}
+.sr-ai-logo .icon{
+    width:16px;
+    height:16px;
+}
+.sr-ai-sub{
+    color:#bbb;
+    font-size:11px;
+}
+.sr-summary{
+    color:#333;
+    font-size:14px;
+    line-height:1.7;
+}
+.sr-points{
+    margin-top:10px;
+}
+.sr-points li{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:8px 0;
+    border-top:1px dashed #f0f0f0;
+}
+.sr-points b{
+    color:#1a1a1a;
+    font-size:14px;
+}
+.sr-points span{
+    color:#888;
+    font-size:13px;
+    line-height:1.5;
+}
+/* 加载中三个点 */
+.sr-loading{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    color:#999;
+    font-size:13px;
+}
+.sr-loading i{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#ff8200;
+    animation:blink 1.2s infinite;
+}
+.sr-loading i:nth-child(2){ animation-delay:.2s; }
+.sr-loading i:nth-child(3){ animation-delay:.4s; }
+/* 相关话题 chips */
+.sr-topics{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:0 12px 4px;
+}
+.sr-chip{
+    padding:4px 10px;
+    border-radius:14px;
+    background:#fff;
+    color:#eb7350;
+    font-size:13px;
+    cursor:pointer;
+}
+/* 相关微博 */
+.sr-rel-title{
+    padding:10px 14px 2px;
+    color:#666;
+    font-size:14px;
+    font-weight:bold;
+}
+/* 搜索结果页里的热搜条目可点击 */
+.hot-board .h-item{
+    cursor:pointer;
 }

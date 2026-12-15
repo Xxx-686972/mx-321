@@ -1,0 +1,227 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- 作者：孟欣 学号：24002120321 -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 客服小助手 - 24002120321 孟欣</title>
+    <script src="./iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/1.css">
+</head>
+<body class="page-kefu">
+
+    <!-- 顶栏：返回 + 客服头像昵称 + 知识库管理 -->
+    <header class="kefu-top">
+        <a class="icon-btn" href="message.html">
+            <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-back-o"></use></svg>
+        </a>
+        <div class="kefu-title">
+            <b>微博客服小助手</b>
+            <span><i></i>在线 · AI 智能回复</span>
+        </div>
+        <a class="icon-btn" href="kb.html" title="知识库管理">
+            <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-note-o"></use></svg>
+        </a>
+        <span class="icon-btn"><svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-addfriend-o"></use></svg></span>
+    </header>
+
+    <!-- 知识库模式开关条 -->
+    <div class="kb-switch-bar">
+        <label class="kb-switch">
+            <input id="kbToggle" type="checkbox" checked>
+            <span>知识库问答</span>
+        </label>
+        <a class="kb-manage" href="kb.html">管理知识库 ›</a>
+    </div>
+
+    <!-- 聊天记录区 -->
+    <main class="chat-list" id="chatList"></main>
+
+    <!-- 底部输入条：图片 / 语音 / 文本 -->
+    <div class="chat-input-bar">
+        <button class="tool-btn" id="imgBtn" type="button" title="图片识别">📷</button>
+        <button class="tool-btn" id="micBtn" type="button" title="语音识别">🎤</button>
+        <input id="imgInput" type="file" accept="image/*" hidden>
+        <input id="micInput" type="file" accept="audio/*,.wav,.mp3,.m4a" hidden>
+        <input id="chatInput" type="text" placeholder="请描述你遇到的问题…" autocomplete="off">
+        <button id="chatSend" type="button">发送</button>
+    </div>
+
+    <script>
+        /* ============ AI 客服多轮对话 ============
+           1. 聊天记录保存在 localStorage，刷新不丢失（报告：保留之前的聊天记录）
+           2. 每次请求把历史一并交给后端，后端截取最近 12 条（压缩上下文） */
+        var list = document.getElementById('chatList');
+        var input = document.getElementById('chatInput');
+        var sendBtn = document.getElementById('chatSend');
+        var kbToggle = document.getElementById('kbToggle');
+        /* 接口地址：本页由后端(3000端口/部署域名)打开时用相对路径；
+           双击文件或用其他端口(Live Server等)打开时，自动指向本机后端 */
+        var API_BASE = (location.protocol.indexOf('http') === 0 && (location.port === '' || location.port === '321'))
+            ? '' : 'http://localhost:321';
+        /* 知识库开关状态记忆 */
+        kbToggle.checked = localStorage.getItem('kefu_use_kb') !== '0';
+        kbToggle.addEventListener('change', function () {
+            localStorage.setItem('kefu_use_kb', kbToggle.checked ? '1' : '0');
+        });
+        /* 首次进入时的欢迎语（注意：变量名不能用 history，会和浏览器内置 window.history 冲突） */
+        var chatLog = JSON.parse(localStorage.getItem('kefu_history') || 'null') || [
+            { role: 'assistant', content: '你好，我是微博客服小助手围围 🐻\n已接入知识库：会员价格、社区规则等问题我可以查资料回答～\n（顶部 📄 图标可管理知识库文件）' }
+        ];
+
+        function esc(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function render() {
+            list.innerHTML = chatLog.map(function (m) {
+                /* 助手消息若标注了知识库来源，在气泡下方展示 */
+                var srcTag = (m.role === 'assistant' && m.sources && m.sources.length)
+                    ? '<div class="kb-src">📚 知识库：《' + esc(m.sources.join('》《')) + '》</div>' : '';
+                /* 用户上传的图片以缩略图显示在气泡内，点击看原图 */
+                var imgTag = m.img ? '<img class="msg-img" src="' + m.img + '" alt="上传图片">' : '';
+                return '<div class="msg-row ' + (m.role === 'user' ? 'me' : 'ta') + '">' +
+                    (m.role === 'user' ? '' : '<img class="chat-ava" src="./images/avatar3.jpg" alt="客服头像">') +
+                    '<div><div class="bubble">' + imgTag + esc(m.content).replace(/\n/g, '<br>') + '</div>' + srcTag + '</div>' +
+                    '</div>';
+            }).join('');
+            list.querySelectorAll('.msg-img').forEach(function (el) {
+                el.addEventListener('click', function () { window.open(el.src, '_blank'); });
+            });
+            list.scrollTop = list.scrollHeight;
+        }
+        function save() {
+            localStorage.setItem('kefu_history', JSON.stringify(chatLog.slice(-60)));
+        }
+        /* “对方正在输入…”占位气泡 */
+        function typing(on) {
+            var old = document.getElementById('typingRow');
+            if (old) old.remove();
+            if (on) {
+                var div = document.createElement('div');
+                div.className = 'msg-row ta';
+                div.id = 'typingRow';
+                div.innerHTML = '<img class="chat-ava" src="./images/avatar3.jpg" alt="客服头像">' +
+                    '<div class="bubble typing"><i></i><i></i><i></i></div>';
+                list.appendChild(div);
+                list.scrollTop = list.scrollHeight;
+            }
+        }
+        async function send() {
+            var text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            chatLog.push({ role: 'user', content: text });
+            render(); save();
+            typing(true);
+            try {
+                var resp = await fetch(API_BASE + '/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: chatLog.map(function (m) { return { role: m.role, content: m.content }; }),
+                        useKB: kbToggle.checked
+                    })
+                });
+                var json = await resp.json();
+                var reply = json.reply || ('出错了：' + (json.error || '未知错误'));
+                chatLog.push({ role: 'assistant', content: reply, sources: json.sources || [] });
+            } catch (e) {
+                chatLog.push({ role: 'assistant', content: '网络异常，请确认已启动后端服务（在 server 目录执行 npm start）' });
+            }
+            typing(false);
+            render(); save();
+        }
+        sendBtn.addEventListener('click', send);
+        input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+
+        /* ===== 多模态：图片识别（视觉模型 Qwen3-VL） ===== */
+        var imgInput = document.getElementById('imgInput');
+        document.getElementById('imgBtn').addEventListener('click', function () { imgInput.click(); });
+        /* 大图等比压缩到 800px：省上传流量，也避免撑爆 localStorage */
+        function compressImage(dataURL, maxSize, cb) {
+            var im = new Image();
+            im.onload = function () {
+                var k = Math.min(1, maxSize / Math.max(im.width, im.height));
+                var c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(im.width * k));
+                c.height = Math.max(1, Math.round(im.height * k));
+                c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                cb(c.toDataURL('image/jpeg', 0.75));
+            };
+            im.src = dataURL;
+        }
+        imgInput.addEventListener('change', function () {
+            var f = imgInput.files[0];
+            imgInput.value = '';
+            if (!f) return;
+            if (f.size > 4 * 1024 * 1024) { alert('图片请小于4MB'); return; }
+            var reader = new FileReader();
+            reader.onload = async function () {
+                compressImage(reader.result, 800, async function (smallURL) {
+                    chatLog.push({ role: 'user', content: '请帮我看看这张图', img: smallURL });
+                    render(); save(); typing(true);
+                    try {
+                        var resp = await fetch(API_BASE + '/api/vision', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ image: smallURL })
+                        });
+                        var json = null;
+                        try { json = await resp.json(); } catch (e2) { }
+                        if (!resp.ok || !json) throw new Error((json && json.error) || ('HTTP ' + resp.status));
+                        chatLog.push({ role: 'assistant', content: json.text });
+                } catch (e) {
+                    chatLog.push({ role: 'assistant', content: '图片识别失败：' + e.message + '（请确认后端已启动）' });
+                }
+                    typing(false); render(); save();
+                });
+            };
+            reader.readAsDataURL(f);
+        });
+
+        /* ===== 多模态：语音识别（ASR 转文字后自动填入输入框） ===== */
+        var micInput = document.getElementById('micInput');
+        document.getElementById('micBtn').addEventListener('click', function () { micInput.click(); });
+        micInput.addEventListener('change', function () {
+            var f = micInput.files[0];
+            micInput.value = '';
+            if (!f) return;
+            chatLog.push({ role: 'user', content: '[语音] ' + f.name });
+            render(); save(); typing(true);
+            var fd = new FormData();
+            fd.append('audio', f);
+            fetch(API_BASE + '/api/asr', { method: 'POST', body: fd })
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    typing(false);
+                    chatLog.push({ role: 'assistant', content: json.text ? ('识别结果：' + json.text + '\n（已填入输入框，可修改后发送）') : ('识别失败：' + (json.error || '')) });
+                    if (json.text) input.value = json.text;
+                    render(); save();
+                })
+                .catch(function () {
+                    typing(false);
+                    chatLog.push({ role: 'assistant', content: '网络异常，请确认后端已启动' });
+                    render(); save();
+                });
+        });
+
+        /* 清空聊天记录入口：长按顶栏标题 */
+        /* 清空聊天记录入口：长按（触屏）或双击（电脑）顶栏标题 */
+        function clearLog() {
+            localStorage.removeItem('kefu_history');
+            chatLog = [{ role: 'assistant', content: '聊天记录已清空，请问有什么可以帮你？' }];
+            render();
+        }
+        (function () {
+            var timer;
+            var title = document.querySelector('.kefu-title');
+            title.addEventListener('touchstart', function () { timer = setTimeout(clearLog, 800); });
+            title.addEventListener('touchend', function () { clearTimeout(timer); });
+            title.addEventListener('dblclick', clearLog);   /* 电脑端双击清空 */
+        })();
+
+        render();
+    </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- 作者：孟欣 学号：24002120321 -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>微博 · 搜索 - 24002120321 孟欣</title>
+    <script src="./iconfont.js"></script>
+    <script src="./js/iconfont-extra.js"></script>
+    <link rel="stylesheet" href="./css/1.css">
+</head>
+<body class="page-sr">
+
+    <!-- 顶栏：返回 + 搜索框 -->
+    <header class="sr-top">
+        <a class="icon-btn" href="search.html">
+            <svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-back-o"></use></svg>
+        </a>
+        <div class="sr-box">
+            <input id="srInput" type="text" placeholder="搜索热搜内容">
+            <span id="srBtn">搜索</span>
+        </div>
+    </header>
+
+    <!-- AI 聚合结果 -->
+    <section class="sr-ai">
+        <div class="sr-ai-head">
+            <span class="sr-ai-logo"><svg class="icon icon-o" aria-hidden="true"><use xlink:href="#icon-resou"></use></svg>AI 内容聚合</span>
+            <span class="sr-ai-sub">由大模型生成</span>
+        </div>
+        <div id="aiArea">
+            <div class="sr-loading"><i></i><i></i><i></i> 正在聚合「<b id="loadingWord"></b>」相关内容…</div>
+        </div>
+    </section>
+
+    <!-- 相关话题 chips（点击换一个关键词继续搜） -->
+    <section class="sr-topics" id="topicRow" hidden></section>
+
+    <!-- 相关微博：本地信息流按关键词过滤 -->
+    <main class="feed" id="relFeed"></main>
+
+    <script>
+        /* ============ 热搜搜索结果页 ============
+           1. AI 聚合：POST /api/search，LLM 返回结构化 JSON（summary/hotPoints/relatedTopics）
+           2. 相关微博：本地帖子数据按关键词过滤（后端不可用时降级展示） */
+
+        /* 接口地址回退：非后端地址打开时自动指向本机 3000 端口 */
+        var API_BASE = (location.protocol.indexOf('http') === 0 && (location.port === '' || location.port === '321'))
+            ? '' : 'http://localhost:321';
+
+        /* 本地帖子数据（与信息流内容一致，用于"相关微博"） */
+        var localPosts = [
+            { name: '娱乐第一线_', avatar: './images/avatar4.jpg', meta: '10-12 电视博主',
+              text: '难怪李勒优和崔晋一家看着格格不入！这期动物园视频，崔晋一家三口一身大牌质感拉满，李勒优穿的却是平价普通衣服，走在路上一眼就能看出差别', img: './images/hotpost.jpg' },
+            { name: '我瞌睡多iuk', avatar: './images/avatar1.jpg', meta: '10-11 来自 微博视频号',
+              text: '#崔晋回应称家里没闹僵# 定性家庭琐事：崔晋称家人中没有任何一人说过谁与谁关系闹僵，母女间不愉快的时刻只占相处中的20%，且是暂时的。', img: './images/post1.jpg' },
+            { name: '温小逗_', avatar: './images/avatar2.jpg', meta: '10-9 来自 OPPO K13x 5G 已编辑',
+              text: '#崔晋李勒优聊天记录# 网友整理的聊天时间线，信息量有点大…', img: '' }
+        ];
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function getQ() {
+            return decodeURIComponent((location.search.match(/[?&]q=([^&]*)/) || [])[1] || '').trim();
+        }
+        function goSearch(q) {
+            location.href = 'search-result.html?q=' + encodeURIComponent(q);
+        }
+
+        /* 渲染 AI 聚合结果 */
+        function renderAI(d) {
+            var html = '<p class="sr-summary">' + esc(d.summary) + '</p>';
+            if (d.hotPoints && d.hotPoints.length) {
+                html += '<ul class="sr-points">' + d.hotPoints.map(function (p) {
+                    return '<li><b>' + esc(p.title) + '</b><span>' + esc(p.brief) + '</span></li>';
+                }).join('') + '</ul>';
+            }
+            document.getElementById('aiArea').innerHTML = html;
+            if (d.relatedTopics && d.relatedTopics.length) {
+                var row = document.getElementById('topicRow');
+                row.hidden = false;
+                row.innerHTML = d.relatedTopics.map(function (t) {
+                    return '<span class="sr-chip">#' + esc(t) + '#</span>';
+                }).join('');
+                row.querySelectorAll('.sr-chip').forEach(function (chip, i) {
+                    chip.addEventListener('click', function () { goSearch(d.relatedTopics[i]); });
+                });
+            }
+        }
+        function renderAIError(msg) {
+            document.getElementById('aiArea').innerHTML =
+                '<p class="sr-summary">暂时无法聚合内容：' + esc(msg) + '<br>下方已为你展示本地相关微博。</p>';
+        }
+
+        /* 渲染本地相关微博（包含关键词的优先，没有匹配时展示全部兜底） */
+        function renderRelated(q) {
+            var hits = localPosts.filter(function (p) { return (p.name + p.text).indexOf(q) > -1; });
+            if (!hits.length) hits = localPosts.slice(0, 2);
+            document.getElementById('relFeed').innerHTML =
+                '<div class="sr-rel-title">相关微博</div>' + hits.map(function (p) {
+                    return '<article class="post">' +
+                        '<div class="post-header">' +
+                            '<div class="avatar-wrap"><img class="avatar" src="' + p.avatar + '"><span class="v-badge">V</span></div>' +
+                            '<div class="post-user"><div class="post-name">' + esc(p.name) + '</div>' +
+                            '<div class="post-meta">' + esc(p.meta) + '</div></div>' +
+                            '<span class="post-arrow">⌄</span></div>' +
+                        '<div class="post-text">' + esc(p.text) + '</div>' +
+                        (p.img ? '<div class="post-video" style="width:100%"><img src="' + p.img + '"></div>' : '') +
+                        '</article>';
+                }).join('');
+        }
+
+        /* 页面主流程 */
+        (function () {
+            var q = getQ();
+            document.getElementById('srInput').value = q;
+            document.getElementById('loadingWord').textContent = q || '…';
+            renderRelated(q);
+            if (!q) { renderAIError('搜索词为空'); return; }
+            fetch(API_BASE + '/api/search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: q })
+            }).then(function (r) { return r.json(); }).then(function (json) {
+                if (json.data) renderAI(json.data);
+                else renderAIError(json.error || '未知错误');
+            }).catch(function () {
+                renderAIError('请先启动后端服务（在 server 目录执行 npm start）');
+            });
+
+            document.getElementById('srBtn').addEventListener('click', function () {
+                var v = document.getElementById('srInput').value.trim();
+                if (v) goSearch(v);
+            });
+            document.getElementById('srInput').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') document.getElementById('srBtn').click();
+            });
+        })();
+    </script>
+</body>
+</html>

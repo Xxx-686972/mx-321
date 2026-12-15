@@ -1,0 +1,6 @@
+# 不把 API Key 提交到 GitHub
+.env
+node_modules/
+# 运行时数据（知识库缓存与上传的文件）
+kb_store.json
+kb_uploads/

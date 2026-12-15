@@ -1,0 +1,16 @@
+{
+  "name": "weibo-replica-server",
+  "version": "1.0.0",
+  "description": "微博复刻项目后端：屏蔽 API Key、解决跨域，转发大模型请求",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "express": "^4.19.2",
+    "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5",
+    "word-extractor": "^1.0.4"
+  }
+}
